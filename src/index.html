@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>Afterglow Atlas</title><style>/* CSS */</style></head>
+<body><header><span class="eyebrow">An instrument for the night</span><h1>Afterglow <em>Atlas</em></h1><p>Draw a constellation. Hear it come alive.</p></header>
+<main>
+<section class="panel transport" aria-label="Playback">
+<button id="play" class="primary">▶ Play</button><button id="step">Step</button><button id="rewind">Rewind</button>
+<label>Tempo <input id="tempo" type="range" min="50" max="160" value="92"><output id="bpm">92 BPM</output></label>
+<label>Scale <select id="scale"><option value="dawn">Dawn · major</option><option value="dusk">Dusk · minor</option><option value="moon">Moon · suspended</option></select></label>
+<label>Volume <input id="volume" type="range" min="0" max="100" value="40"></label></section>
+<section class="studio"><div class="panel sky-panel">
+<div class="bar"><div><span class="eyebrow">16 steps · 9 pitches</span><h2>Your sky</h2></div><span id="position" aria-hidden="true">01 / 16</span></div>
+<p class="hint">Tap an empty cell to add a star; tap a star to select it. Higher stars sing higher notes. Use arrow keys within the grid, and Enter or Space to place or select.</p>
+<div class="sky-scroll"><div id="sky" role="group" aria-label="Constellation editor"><svg id="lines" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"></svg><div id="grid" class="grid"></div></div></div>
+<div class="legend"><span>✦ Star</span><span>⟶ Echo next step</span><span>▌ Playhead</span></div></div>
+<aside class="panel tools"><h2>Shape it</h2><label>Selected star<select id="selected"><option value="">None</option></select></label>
+<div class="row"><label>Step<input id="x" type="number" min="1" max="16" value="1"></label><label>Pitch lane<input id="y" type="number" min="1" max="9" value="5"></label></div>
+<label>Brightness<select id="size"><option value="1">Soft</option><option value="2">Clear</option><option value="3">Bright</option></select></label>
+<div class="row"><button id="add">Add</button><button id="move">Move</button><button id="delete">Delete</button></div>
+<label>Echo to<select id="target"><option value="">Choose another star</option></select></label><button id="link">Toggle echo link</button>
+<ul id="edges" class="edges" aria-label="Echo links"></ul><p class="hint">An arrow plays its destination one step after the source. Echoes never cascade.</p>
+</aside></section>
+<section class="panel library"><div><h2>Nightbook</h2><p class="hint">Start with a melody, or discover a new sky from a seed.</p></div><div class="row"><select id="preset" aria-label="Preset"><option>First light</option><option>Blue hour</option></select><button id="load">Load preset</button><button id="blank">Blank sky</button></div>
+<div class="row"><input id="seed" maxlength="80" placeholder="A word or phrase" aria-label="Constellation seed"><button id="generate">Generate</button></div>
+<div class="row"><button id="undo">Undo</button><button id="save">Export JSON</button><button id="open">Import JSON</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+</section><p id="status" role="status" aria-live="polite">Ready. Play to hear the first light.</p></main>
+<footer>Made for curiosity. No network, accounts or samples. Your sky stays in this browser.</footer>
+<script>/* CORE */</script><script>/* APP */</script></body></html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>Afterglow Atlas</title><style>:root{font-family:system-ui,sans-serif;color:#e9edf8;background:#080d1d;color-scheme:dark;--line:#354260;--panel:#111a30;--gold:#f9c787;--muted:#b0bad1}
+*{box-sizing:border-box}body{margin:0;min-width:320px;background:radial-gradient(ellipse at top,#202449 0,transparent 58%),#080d1d}header,main,footer{max-width:1180px;margin:auto;padding:22px}header{padding-top:40px;padding-bottom:16px}h1{font-family:Georgia,serif;font-size:clamp(42px,7vw,76px);margin:6px 0 0;letter-spacing:-.06em}h1 em{font-weight:400;color:var(--gold)}p{margin:.5rem 0;line-height:1.5}.eyebrow{font-size:12px;letter-spacing:.17em;text-transform:uppercase;color:#e6b888}.panel{border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:18px;box-shadow:0 10px 30px #0003}.transport,.library,.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}label{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted)}button,select,input{font:inherit;color:inherit}button,select,input[type=number],input[type=text],#seed{border-radius:10px;border:1px solid #4c5b77;background:#1d2944;color:#f6f7fb;padding:9px 12px;min-height:42px}button{cursor:pointer}button:disabled{opacity:.42;cursor:default}button:hover:not(:disabled){background:#354363}button.primary{background:var(--gold);color:#191d2e;border-color:var(--gold);font-weight:700}button.primary:hover{background:#ffdeb0}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #ffd08d;outline-offset:2px}input[type=range]{max-width:110px;accent-color:var(--gold)}.studio{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px;margin:14px 0}h2{font-family:Georgia,serif;font-size:25px;margin:5px 0 10px}.bar{display:flex;justify-content:space-between;align-items:center}.hint{font-size:13px;color:var(--muted)}#position{font-variant-numeric:tabular-nums;color:var(--gold);font-weight:bold}.sky-scroll{overflow:auto;padding:4px}#sky{position:relative;min-width:560px;border:1px solid #3a4966;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 20% 25%,#233856,transparent 60%),radial-gradient(ellipse at 80% 75%,#372950,transparent 70%),#090f22}#lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.grid{position:relative;display:grid;grid-template-columns:repeat(16,1fr)}.cell{border:0;border-right:1px solid #59668435;border-bottom:1px solid #59668435;border-radius:0;background:transparent;min-height:34px;aspect-ratio:1;padding:0;display:grid;place-items:center;color:#a7b4d3;position:relative}.cell:nth-child(4n){border-right-color:#7787ad77}.cell:hover{background:#41527070!important}.cell.cursor{background:#ebbb6430}.cell .dot{font-size:20px;line-height:1;color:#ffd391;text-shadow:0 0 14px #f9c787}.cell[data-size="1"] .dot{font-size:14px}.cell[data-size="3"] .dot{font-size:26px}.cell.selected{box-shadow:inset 0 0 0 2px #f7d89c}.cell.sounding .dot{color:white;text-shadow:0 0 10px white,0 0 22px #f9c787}.legend{font-size:12px;color:var(--muted);display:flex;gap:18px;margin-top:12px}.tools label{display:grid;margin:12px 0}.tools input{width:100%}.tools .row>label{flex:1;min-width:0}.tools select{width:100%;min-width:0}.edges{font-size:13px;padding-left:18px}.library>div:first-child{flex:1 1 100%}.library #seed{min-width:0;width:150px}.library .row{align-items:stretch}#status{color:#ffe0aa;min-height:2em;padding:0 10px}footer{color:var(--muted);font-size:12px;border-top:1px solid #27334d}@media(max-width:780px){header,main,footer{padding:14px}.studio{grid-template-columns:1fr}.panel{padding:13px}.transport label{flex:1 1 120px}.tools .row{flex-wrap:nowrap}}
+
+/* Keep the editor's intentional horizontal scrolling inside its own panel. */
+.studio>*,.sky-scroll,.library>div,.transport>label{min-width:0;max-width:100%}
+@media(max-width:780px){.studio{grid-template-columns:minmax(0,1fr)}.tools .row{flex-wrap:wrap}.transport input[type=range]{width:100%;min-width:0}.library .row{max-width:100%}.library .row button{max-width:100%;white-space:normal}}
+
+@media(max-width:780px){.transport>label{flex:1 1 100%;flex-wrap:wrap}.transport select{min-width:0;max-width:100%;flex:1 1 150px}.transport input[type=range]{flex:1 1 100px}.transport output{white-space:nowrap}}
+</style></head>
+<body><header><span class="eyebrow">An instrument for the night</span><h1>Afterglow <em>Atlas</em></h1><p>Draw a constellation. Hear it come alive.</p></header>
+<main>
+<section class="panel transport" aria-label="Playback">
+<button id="play" class="primary">▶ Play</button><button id="step">Step</button><button id="rewind">Rewind</button>
+<label>Tempo <input id="tempo" type="range" min="50" max="160" value="92"><output id="bpm">92 BPM</output></label>
+<label>Scale <select id="scale"><option value="dawn">Dawn · major</option><option value="dusk">Dusk · minor</option><option value="moon">Moon · suspended</option></select></label>
+<label>Volume <input id="volume" type="range" min="0" max="100" value="40"></label></section>
+<section class="studio"><div class="panel sky-panel">
+<div class="bar"><div><span class="eyebrow">16 steps · 9 pitches</span><h2>Your sky</h2></div><span id="position" aria-hidden="true">01 / 16</span></div>
+<p class="hint">Tap an empty cell to add a star; tap a star to select it. Higher stars sing higher notes. Use arrow keys within the grid, and Enter or Space to place or select.</p>
+<div class="sky-scroll"><div id="sky" role="group" aria-label="Constellation editor"><svg id="lines" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"></svg><div id="grid" class="grid"></div></div></div>
+<div class="legend"><span>✦ Star</span><span>⟶ Echo next step</span><span>▌ Playhead</span></div></div>
+<aside class="panel tools"><h2>Shape it</h2><label>Selected star<select id="selected"><option value="">None</option></select></label>
+<div class="row"><label>Step<input id="x" type="number" min="1" max="16" value="1"></label><label>Pitch lane<input id="y" type="number" min="1" max="9" value="5"></label></div>
+<label>Brightness<select id="size"><option value="1">Soft</option><option value="2">Clear</option><option value="3">Bright</option></select></label>
+<div class="row"><button id="add">Add</button><button id="move">Move</button><button id="delete">Delete</button></div>
+<label>Echo to<select id="target"><option value="">Choose another star</option></select></label><button id="link">Toggle echo link</button>
+<ul id="edges" class="edges" aria-label="Echo links"></ul><p class="hint">An arrow plays its destination one step after the source. Echoes never cascade.</p>
+</aside></section>
+<section class="panel library"><div><h2>Nightbook</h2><p class="hint">Start with a melody, or discover a new sky from a seed.</p></div><div class="row"><select id="preset" aria-label="Preset"><option>First light</option><option>Blue hour</option></select><button id="load">Load preset</button><button id="blank">Blank sky</button></div>
+<div class="row"><input id="seed" maxlength="80" placeholder="A word or phrase" aria-label="Constellation seed"><button id="generate">Generate</button></div>
+<div class="row"><button id="undo">Undo</button><button id="save">Export JSON</button><button id="open">Import JSON</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+</section><p id="status" role="status" aria-live="polite">Ready. Play to hear the first light.</p></main>
+<footer>Made for curiosity. No network, accounts or samples. Your sky stays in this browser.</footer>
+<script>/* Afterglow Atlas — deterministic, dependency-free composition model. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.Atlas = Object.freeze(api);
+})(typeof globalThis === "object" ? globalThis : this, function () {
+  "use strict";
+  const STEPS = 16, LANES = 9, MAX_STARS = 24, MAX_LINKS = 36;
+  const SCALES = Object.freeze({
+    dawn: Object.freeze([0, 2, 4, 7, 9]),
+    dusk: Object.freeze([0, 3, 5, 7, 10]),
+    moon: Object.freeze([0, 2, 5, 7, 10])
+  });
+  const own = (v, k) => Object.prototype.hasOwnProperty.call(v, k);
+  const integer = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+  const validId = v => typeof v === "string" && /^[a-z][a-z0-9]{0,15}$/.test(v);
+  const fail = m => { throw new Error(m); };
+  function normalize(input) {
+    if (!input || typeof input !== "object" || Array.isArray(input) || input.version !== 1)
+      fail("Unsupported constellation file (version 1 required).");
+    if (!integer(input.tempo, 50, 160) || (typeof input.scale !== "string" || !own(SCALES, input.scale)))
+      fail("Invalid tempo or scale.");
+    if (!Array.isArray(input.stars) || input.stars.length > MAX_STARS ||
+        !Array.isArray(input.links) || input.links.length > MAX_LINKS)
+      fail("Too many stars or links, or invalid lists.");
+    const ids = new Set(), cells = new Set();
+    const stars = input.stars.map(s => {
+      if (!s || !validId(s.id) || !integer(s.step, 0, STEPS - 1) ||
+          !integer(s.lane, 0, LANES - 1) || !integer(s.size, 1, 3))
+        fail("Invalid star.");
+      const cell = s.step + ":" + s.lane;
+      if (ids.has(s.id) || cells.has(cell)) fail("Duplicate star or occupied cell.");
+      ids.add(s.id); cells.add(cell);
+      return {id: s.id, step: s.step, lane: s.lane, size: s.size};
+    });
+    const seen = new Set();
+    const links = input.links.map(l => {
+      if (!l || !ids.has(l.from) || !ids.has(l.to) || l.from === l.to)
+        fail("Invalid link.");
+      const edge = l.from + ">" + l.to;
+      if (seen.has(edge)) fail("Duplicate link.");
+      seen.add(edge); return {from: l.from, to: l.to};
+    });
+    return {version: 1, tempo: input.tempo, scale: input.scale, stars, links};
+  }
+  function parse(text) {
+    if (typeof text !== "string" || text.length > 30000) fail("File is too large.");
+    let value;
+    try { value = JSON.parse(text); } catch (_) { fail("This is not valid JSON."); }
+    return normalize(value);
+  }
+  function empty() {return normalize({version:1, tempo:92, scale:"dawn", stars:[], links:[]});}
+  function clone(song) {return normalize(song);}
+  function add(song, step, lane, size=2) {
+    if (song.stars.length >= MAX_STARS) fail("The sky is full (24 stars).");
+    let n=1; while (song.stars.some(s=>s.id==="s"+n)) n++;
+    return normalize({...song, stars:[...song.stars,{id:"s"+n,step,lane,size}]});
+  }
+  function move(song,id,step,lane) {
+    if (!song.stars.some(s=>s.id===id)) fail("Select a star first.");
+    return normalize({...song,stars:song.stars.map(s=>s.id===id?{...s,step,lane}:s)});
+  }
+  function resize(song,id,size) {
+    return normalize({...song,stars:song.stars.map(s=>s.id===id?{...s,size}:s)});
+  }
+  function remove(song,id) {
+    return normalize({...song,stars:song.stars.filter(s=>s.id!==id),links:song.links.filter(l=>l.from!==id&&l.to!==id)});
+  }
+  function link(song,from,to) {
+    const found=song.links.some(l=>l.from===from&&l.to===to);
+    return normalize({...song,links:found?song.links.filter(l=>l.from!==from||l.to!==to):[...song.links,{from,to}]});
+  }
+  function pitch(lane, scale) {
+    const seq=SCALES[scale];
+    if (!seq || !integer(lane,0,LANES-1)) fail("Invalid pitch.");
+    const degree=LANES-1-lane;
+    return 48+seq[degree%seq.length]+Math.floor(degree/seq.length)*12;
+  }
+  function frequency(midi) {return 440 * Math.pow(2,(midi-69)/12);}
+  // One-step, non-recursive echoes. A star hit naturally and by echo sounds once,
+  // with natural priority. Multiple links to the same target also sound once.
+  function eventsAt(song,step,includeEcho=true) {
+    if (!integer(step,0,15)) fail("Invalid step.");
+    const events=new Map();
+    const byId=new Map(song.stars.map(s=>[s.id,s]));
+    for (const s of song.stars) if(s.step===step) events.set(s.id,{...s,echo:false});
+    if(includeEcho) for (const l of song.links) {
+      const from=byId.get(l.from), to=byId.get(l.to);
+      if(from.step===(step+STEPS-1)%STEPS&&!events.has(to.id)) events.set(to.id,{...to,echo:true});
+    }
+    return [...events.values()].sort((a,b)=>a.id.localeCompare(b.id)).map(s=>({...s,midi:pitch(s.lane,song.scale)}));
+  }
+  function random(seed) {
+    let h=2166136261;
+    for(const c of String(seed).slice(0,80)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}
+    return ()=>{h=(h+0x6D2B79F5)|0;let t=h;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};
+  }
+  function seeded(seed) {
+    const rnd=random(seed), stars=[], links=[], cells=new Set();
+    for (let i=0;i<10;i++) {
+      let step, lane, k;
+      do{step=Math.floor(rnd()*STEPS);lane=Math.floor(rnd()*LANES);k=step+":"+lane;}while(cells.has(k));
+      cells.add(k);stars.push({id:"s"+(i+1),step,lane,size:1+Math.floor(rnd()*3)});
+    }
+    for(let i=0;i<5;i++) {
+      const from=stars[i].id, to=stars[5+i].id;
+      links.push({from,to});
+    }
+    return normalize({version:1,tempo:80+Math.floor(rnd()*35),scale:Object.keys(SCALES)[Math.floor(rnd()*3)],stars,links});
+  }
+  const PRESETS={
+    "First light":{version:1,tempo:92,scale:"dawn",stars:[
+      {id:"s1",step:0,lane:8,size:3},{id:"s2",step:2,lane:5,size:2},
+      {id:"s3",step:4,lane:3,size:2},{id:"s4",step:7,lane:4,size:1},
+      {id:"s5",step:8,lane:6,size:3},{id:"s6",step:10,lane:2,size:2},
+      {id:"s7",step:12,lane:3,size:2},{id:"s8",step:15,lane:6,size:1}],
+      links:[{from:"s2",to:"s6"},{from:"s4",to:"s3"},{from:"s8",to:"s1"}]},
+    "Blue hour":{version:1,tempo:74,scale:"dusk",stars:[
+      {id:"s1",step:0,lane:8,size:3},{id:"s2",step:3,lane:4,size:2},
+      {id:"s3",step:6,lane:6,size:3},{id:"s4",step:8,lane:2,size:1},
+      {id:"s5",step:11,lane:5,size:2},{id:"s6",step:14,lane:3,size:2}],
+      links:[{from:"s2",to:"s4"},{from:"s4",to:"s5"},{from:"s6",to:"s1"}]}
+  };
+  function preset(name) { if(!own(PRESETS,name)) fail("Unknown preset.");return clone(PRESETS[name]); }
+  return {STEPS,LANES,MAX_STARS,MAX_LINKS,SCALES,normalize,parse,empty,clone,add,move,resize,remove,link,pitch,frequency,eventsAt,seeded,preset,presets:Object.keys(PRESETS)};
+});
+</script><script>(function(){
+"use strict";
+const A=window.Atlas, $=id=>document.getElementById(id), key="afterglow-atlas-v1";
+let song=A.preset("First light"),selected="",history=[],step=0,playing=false,timer=null,ctx=null,master=null,voices=new Set(),run=0;
+try{const saved=localStorage.getItem(key);if(saved)song=A.parse(saved);}catch{}
+const cells=[];let focusCell=0;
+const announce=s=>{$("status").textContent=s;};
+for(let lane=0;lane<A.LANES;lane++)for(let col=0;col<A.STEPS;col++){
+  const b=document.createElement("button");b.className="cell";b.type="button";b.dataset.step=col;b.dataset.lane=lane;
+  b.tabIndex=cells.length===0?0:-1;
+  b.addEventListener("focus",()=>{cells[focusCell].tabIndex=-1;focusCell=lane*A.STEPS+col;b.tabIndex=0;});
+  b.addEventListener("keydown",e=>{const delta={ArrowLeft:[0,-1],ArrowRight:[0,1],ArrowUp:[-1,0],ArrowDown:[1,0]}[e.key];if(!delta)return;e.preventDefault();const nextLane=Math.max(0,Math.min(A.LANES-1,lane+delta[0])),nextCol=Math.max(0,Math.min(A.STEPS-1,col+delta[1]));cells[nextLane*A.STEPS+nextCol].focus();});
+  b.addEventListener("click",()=>{const s=song.stars.find(s=>s.step===col&&s.lane===lane);if(s){selected=s.id;render();announce("Selected "+s.id);}else edit(()=>{const next=A.add(song,col,lane);selected=next.stars.at(-1).id;return next;},"Star added");});
+  $("grid").append(b);cells.push(b);
+}
+function persist(){try{localStorage.setItem(key,JSON.stringify(song));}catch{}}
+function edit(fn,msg){try{const next=fn();history.push(song);if(history.length>40)history.shift();song=A.normalize(next);if(!song.stars.some(s=>s.id===selected))selected="";render();persist();announce(msg);}catch(e){announce(e.message);}}
+function options(el,items,val,placeholder){el.replaceChildren();const o=document.createElement("option");o.value="";o.textContent=placeholder;el.append(o);for(const s of items){const opt=document.createElement("option");opt.value=s.id;opt.textContent=s.id+" · step "+(s.step+1)+" / lane "+(s.lane+1);el.append(opt);}el.value=val;}
+function render(){
+  $("tempo").value=song.tempo;$("bpm").value=song.tempo+" BPM";$("scale").value=song.scale;
+  for(const b of cells){const s=song.stars.find(s=>s.step===+b.dataset.step&&s.lane===+b.dataset.lane);b.textContent="";b.classList.toggle("selected",!!s&&s.id===selected);b.dataset.size=s?s.size:"";b.setAttribute("aria-label","Step "+(+b.dataset.step+1)+", pitch lane "+(+b.dataset.lane+1)+(s?", "+s.id:" , empty"));b.setAttribute("aria-pressed",String(!!s&&s.id===selected));if(s){let sp=document.createElement("span");sp.className="dot";sp.textContent="✦";sp.setAttribute("aria-hidden","true");b.append(sp);}}
+  const sel=song.stars.find(s=>s.id===selected);
+  options($("selected"),song.stars,selected,"None");const old=$("target").value;options($("target"),song.stars.filter(s=>s.id!==selected),old,"Choose another star");
+  if(sel){$("x").value=sel.step+1;$("y").value=sel.lane+1;$("size").value=sel.size;}
+  for(const id of ["move","delete","link"])$(id).disabled=!sel;$("undo").disabled=!history.length;
+  $("lines").replaceChildren();$("edges").replaceChildren();
+  const ns="http://www.w3.org/2000/svg";
+  const defs=document.createElementNS(ns,"defs"),marker=document.createElementNS(ns,"marker"),arrow=document.createElementNS(ns,"path");
+  for(const [k,v] of Object.entries({id:"arrow",viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"}))marker.setAttribute(k,v);
+  arrow.setAttribute("d","M 0 0 L 10 5 L 0 10 z");arrow.setAttribute("fill","#b4a9ea");marker.append(arrow);defs.append(marker);$("lines").append(defs);
+  for(const l of song.links){const a=song.stars.find(s=>s.id===l.from),b=song.stars.find(s=>s.id===l.to);
+    const dx=(b.step-a.step)*100,dy=(b.lane-a.lane)*100,ratio=24/Math.hypot(dx,dy);
+    const line=document.createElementNS(ns,"line");for(const [k,v] of Object.entries({x1:a.step*100+50+dx*ratio,y1:a.lane*100+50+dy*ratio,x2:b.step*100+50-dx*ratio,y2:b.lane*100+50-dy*ratio,stroke:"#b4a9ea","stroke-opacity":".6","stroke-width":"5","stroke-dasharray":"12 10","marker-end":"url(#arrow)"}))line.setAttribute(k,v);$("lines").append(line);
+    const li=document.createElement("li");li.textContent=l.from+" → "+l.to;$("edges").append(li);
+  }
+}
+function highlight(index,events=[]){$("position").textContent=String(index+1).padStart(2,"0")+" / 16";for(const b of cells){b.classList.toggle("cursor",+b.dataset.step===index);b.classList.toggle("sounding",events.some(s=>s.step===+b.dataset.step&&s.lane===+b.dataset.lane));}}
+async function audio(){if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error("Audio unavailable; you can still compose visually.");ctx=new C();master=ctx.createGain();master.gain.value=Number($("volume").value)/100*.35;master.connect(ctx.destination);}if(ctx.state==="suspended")await ctx.resume();}
+function sound(events){if(!ctx||ctx.state!=="running")return;const t=ctx.currentTime;const mix=1/Math.max(1,events.length/5);
+  for(const s of events){const o=ctx.createOscillator(),g=ctx.createGain(),duration=s.echo ? .24 : .43; o.type=s.size===3?"triangle":"sine";o.frequency.value=A.frequency(s.midi);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime((s.echo ? .08 : .14)*s.size/3*mix,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(master);voices.add(o);o.onended=()=>{voices.delete(o);o.disconnect();g.disconnect();};o.start(t);o.stop(t+duration+.02);}
+}
+function pulse(){const events=A.eventsAt(song,step);highlight(step,events);sound(events);step=(step+1)%16;}
+function loop(token){if(!playing||token!==run)return;pulse();timer=setTimeout(()=>loop(token),30000/song.tempo);}
+function stop(){playing=false;run++;clearTimeout(timer);for(const o of voices)try{o.stop();}catch{}voices.clear();$("play").textContent="▶ Play";$("play").setAttribute("aria-pressed","false");}
+$("play").onclick=async()=>{if(playing){stop();announce("Paused.");return;}const token=++run;playing=true;$("play").textContent="Ⅱ Pause";$("play").setAttribute("aria-pressed","true");try{await audio();}catch(e){announce(e.message);}if(token===run&&playing)loop(token);};
+$("step").onclick=async()=>{stop();const token=run;try{await audio();}catch(e){announce(e.message);}if(token===run)pulse();};
+$("rewind").onclick=()=>{stop();step=0;highlight(0);announce("Rewound.");};
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing){stop();announce("Paused in background.");}});
+$("volume").oninput=()=>{if(master)master.gain.setTargetAtTime(Number($("volume").value)/100*.35,ctx.currentTime,.02);};
+$("tempo").onchange=()=>edit(()=>({...song,tempo:+$("tempo").value}),"Tempo changed");
+$("tempo").oninput=()=>$("bpm").value=$("tempo").value+" BPM";
+$("scale").onchange=()=>edit(()=>({...song,scale:$("scale").value}),"Scale changed");
+$("selected").onchange=()=>{selected=$("selected").value;render();};
+$("add").onclick=()=>edit(()=>{const next=A.add(song,+$("x").value-1,+$("y").value-1,+$("size").value);selected=next.stars.at(-1).id;return next;},"Star added");
+$("move").onclick=()=>edit(()=>A.resize(A.move(song,selected,+$("x").value-1,+$("y").value-1),selected,+$("size").value),"Star updated");
+$("delete").onclick=()=>edit(()=>A.remove(song,selected),"Star removed");
+$("link").onclick=()=>edit(()=>A.link(song,selected,$("target").value),"Echo link toggled");
+$("load").onclick=()=>edit(()=>A.preset($("preset").value),"Preset loaded");
+$("blank").onclick=()=>edit(()=>A.empty(),"Blank sky. Undo restores your previous sky.");
+$("generate").onclick=()=>{const seed=$("seed").value.trim();if(!seed){announce("Enter a seed word first.");return;}edit(()=>A.seeded(seed),"Seeded sky generated.");};
+$("undo").onclick=()=>{if(!history.length)return;song=history.pop();selected="";persist();render();announce("Undone.");};
+$("save").onclick=()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(song,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="afterglow-atlas.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);announce("Constellation exported.");};
+$("open").onclick=()=>$("file").click();
+$("file").onchange=async()=>{let file=$("file").files[0];$("file").value="";if(!file)return;if(file.size>30000){announce("File too large.");return;}try{const next=A.parse(await file.text());edit(()=>next,"Constellation imported.");}catch(e){announce(e.message);}};
+render();highlight(0);$("play").setAttribute("aria-pressed","false");
+})();
+</script></body></html>

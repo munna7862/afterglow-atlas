@@ -1,0 +1,1 @@
+{"name":"afterglow-atlas","version":"1.0.0","private":true,"scripts":{"build":"node scripts/build.cjs","test":"node --test test/*.test.cjs","check":"npm test && npm run build"},"engines":{"node":">=20"},"description":"An offline musical constellation instrument"}

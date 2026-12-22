@@ -1,0 +1,17 @@
+const test=require("node:test"); const assert=require("node:assert/strict");const A=require("../src/core");
+test("empty composition has 16 silent steps",()=>{let s=A.empty();for(let i=0;i<16;i++)assert.deepEqual(A.eventsAt(s,i),[]);});
+test("presets validate and are independent",()=>{let x=A.preset("First light"),y=A.preset("First light");x.stars.pop();assert.notDeepEqual(x,y);assert.deepEqual(A.parse(JSON.stringify(y)),y);});
+test("seed stable, different seeds vary, legal",()=>{assert.deepEqual(A.seeded("marigold"),A.seeded("marigold"));assert.notDeepEqual(A.seeded("marigold"),A.seeded("mist"));for(let i=0;i<100;i++)assert.deepEqual(A.normalize(A.seeded(String(i))),A.seeded(String(i)));});
+test("pitch higher at upper lanes and monotonic in each scale",()=>{for(const s of Object.keys(A.SCALES))for(let i=0;i<8;i++)assert.ok(A.pitch(i,s)>A.pitch(i+1,s));assert.equal(A.frequency(69),440);});
+test("adding preserves old snapshot; reject occupied cells",()=>{let s=A.empty(),t=A.add(s,0,0);assert.equal(s.stars.length,0);assert.throws(()=>A.add(t,0,0),/Duplicate/);});
+test("move and brightness preserve id and links",()=>{let s=A.link(A.add(A.add(A.empty(),1,2),8,4),"s1","s2");let t=A.resize(A.move(s,"s1",3,6),"s1",3);assert.equal(t.stars[0].id,"s1");assert.equal(t.stars[0].step,3);assert.equal(t.stars[0].size,3);assert.deepEqual(t.links,s.links);});
+test("deleting removes incident edges only",()=>{let s=A.seeded("abc"),t=A.remove(s,"s1");assert.ok(!t.links.some(l=>l.from==="s1"||l.to==="s1"));assert.equal(t.stars.length,9);});
+test("toggle edge",()=>{let s=A.add(A.add(A.empty(),0,0),1,1);assert.equal(A.link(A.link(s,"s1","s2"),"s1","s2").links.length,0);});
+test("echo on next step without recursion",()=>{let s=A.add(A.add(A.add(A.empty(),0,0),8,1),10,2);s=A.link(A.link(s,"s1","s2"),"s2","s3");assert.deepEqual(A.eventsAt(s,1).map(v=>[v.id,v.echo]),[["s2",true]]);assert.deepEqual(A.eventsAt(s,2),[]);});
+test("natural event wins over echo, deduplicates",()=>{let s=A.link(A.add(A.add(A.empty(),0,0),1,1),"s1","s2");assert.deepEqual(A.eventsAt(s,1).map(v=>[v.id,v.echo]),[["s2",false]]);});
+test("wrap echo at boundary",()=>{let s=A.link(A.add(A.add(A.empty(),15,0),6,1),"s1","s2");assert.equal(A.eventsAt(s,0)[0].echo,true);});
+test("strict import schema rejects malformed or unsafe IDs",()=>{for(const s of ["null","[]","{}","not json","x".repeat(30001)])assert.throws(()=>A.parse(s));let s=A.seeded("x");s.stars[0].id="<script>";assert.throws(()=>A.normalize(s));});
+test("invalid numeric values rejected",()=>{let s=A.empty();for(const tempo of [49,161,NaN,"92"])assert.throws(()=>A.normalize({...s,tempo}));assert.throws(()=>A.add(s,16,0));assert.throws(()=>A.add(s,0,-1));});
+test("limit 24 stars",()=>{let s=A.empty();for(let i=0;i<24;i++)s=A.add(s,i%16,Math.floor(i/16));assert.throws(()=>A.add(s,0,3),/full/);});
+test("reject self, dangling or duplicated links",()=>{let s=A.add(A.add(A.empty(),0,0),1,1);assert.throws(()=>A.link(s,"s1","s1"));assert.throws(()=>A.link(s,"s1","s9"));assert.throws(()=>A.normalize({...s,links:[{from:"s1",to:"s2"},{from:"s1",to:"s2"}]}));});
+test("serialization ignores extraneous properties",()=>{let s=A.empty();assert.deepEqual(A.normalize({...s,ignored:"anything"}),s);});

@@ -1,0 +1,4 @@
+node_modules/
+.browser-cache/
+playwright-report/
+test-results/
