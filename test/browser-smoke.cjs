@@ -25,7 +25,10 @@ const {pathToFileURL}=require("node:url");const path=require("node:path");const 
   await page.waitForFunction(()=>document.querySelector("#status").textContent.includes("Unsupported"));
   assert.equal(await page.locator(".dot").count(),2);await page.reload();assert.equal(await page.locator(".dot").count(),2);
   await page.screenshot({path:"/tmp/afterglow-desktop.png"});
-  await page.setViewportSize({width:375,height:812});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+  await page.setViewportSize({width:375,height:812});
+  const layout=await page.evaluate(()=>({viewport:window.innerWidth,document:document.documentElement.scrollWidth,
+    offenders:[...document.querySelectorAll("body *")].filter(e=>{const r=e.getBoundingClientRect();return r.right>window.innerWidth+1 && !e.closest(".sky-scroll");}).map(e=>({tag:e.tagName,id:e.id,classes:String(e.className),right:e.getBoundingClientRect().right,width:e.getBoundingClientRect().width})).slice(0,30)}));
+  assert.ok(layout.document<=layout.viewport,JSON.stringify(layout));
   await page.screenshot({path:"/tmp/afterglow-mobile.png"});
   assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
   console.log("PASS: offline file, editing, playback controls, export/import, undo, persistence, responsive width; no page errors or network requests.");
